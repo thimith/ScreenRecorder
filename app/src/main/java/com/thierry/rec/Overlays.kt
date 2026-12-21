@@ -37,10 +37,10 @@ class FloatingBall(
     private lateinit var lp: WindowManager.LayoutParams
     var paused = false; set(v) { field = v; pauseBtn.text = if (v) "▶" else "⏸" }
     private var drawing = false
-    private val pauseBtn = btn("⏸") { onPauseToggle() }
-    private val drawBtn = btn("✏") { drawing = !drawing; onDrawToggle(drawing); drawBtn.alpha = if (drawing) 1f else 0.6f }
+    private val pauseBtn: TextView = btn("⏸") { onPauseToggle() }
+    private val drawBtn: TextView = btn("✏") { drawing = !drawing; onDrawToggle(drawing); drawBtn.alpha = if (drawing) 1f else 0.6f }
 
-    private fun btn(t: String, click: () -> Unit) = TextView(ctx).apply {
+    private fun btn(t: String, click: () -> Unit): TextView = TextView(ctx).apply {
         text = t; setTextColor(Color.WHITE); textSize = 18f; gravity = Gravity.CENTER
         setPadding(ctx.dp(10), ctx.dp(8), ctx.dp(10), ctx.dp(8)); setOnClickListener { click() }
     }
