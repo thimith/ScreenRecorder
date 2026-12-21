@@ -6,11 +6,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - run: gradle :app:assembleRelease --no-daemon
+      - name: Build
+        shell: bash
+        run: |
+          set +e
+          gradle :app:assembleRelease --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            grep -E "^e: |error:|What went wrong|Execution failed|Could not|Unresolved|FAILURE" -A2 build.log | head -40 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
+          fi
+          exit $code
       - name: Name APK with version
         run: |
           V=$(grep -m1 versionName app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
